@@ -13,13 +13,30 @@ const NAV_ITEMS = [
   { to: '/notifications', label: 'Notifikasi', icon: Bell },
 ]
 
+const THEMES = [
+  { key: 'blue', label: 'Biru' },
+  { key: 'red', label: 'Merah' },
+  { key: 'green', label: 'Hijau' },
+  { key: 'pink', label: 'Pink' },
+  { key: 'black', label: 'Hitam' },
+  { key: 'yellow', label: 'Kuning' },
+]
+
+const THEME_STORAGE_KEY = 'ruangku-theme'
+
 export default function AppShell({ user, onLogout, children }) {
   const location = useLocation()
   const [profileOpen, setProfileOpen] = useState(false)
   const [notificationOpen, setNotificationOpen] = useState(false)
   const [notifications, setNotifications] = useState({ items: [], actionable: 0 })
   const [notificationLoading, setNotificationLoading] = useState(true)
+  const [theme, setTheme] = useState(() => localStorage.getItem(THEME_STORAGE_KEY) || 'blue')
   const firstName = user?.name?.split(' ')[0] || 'Pengguna'
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    localStorage.setItem(THEME_STORAGE_KEY, theme)
+  }, [theme])
 
   const refreshNotifications = useCallback(async () => {
     try {
@@ -74,6 +91,20 @@ export default function AppShell({ user, onLogout, children }) {
             </button>
             {profileOpen && <div className="profile-menu">
               <div className="profile-menu-user"><strong>{user?.name}</strong><span>{user?.email}</span></div>
+              <div className="profile-menu-theme">
+                <span className="theme-label">WARNA TEMA</span>
+                <div className="theme-swatches">
+                  {THEMES.map(item => <button
+                    key={item.key}
+                    type="button"
+                    className={`theme-swatch ${item.key}${theme === item.key ? ' chosen' : ''}`}
+                    title={item.label}
+                    aria-label={`Tema ${item.label}`}
+                    aria-pressed={theme === item.key}
+                    onClick={() => setTheme(item.key)}
+                  />)}
+                </div>
+              </div>
               <button onClick={onLogout}><LogOut size={16}/> Keluar</button>
             </div>}
           </div>
