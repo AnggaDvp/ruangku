@@ -47,14 +47,24 @@ export default function AuthPage({ onAuthenticated }) {
     <div className="auth-brand"><Brand/><span className="auth-badge">PERSONAL WORKSPACE</span></div>
     <div className="auth-content">
       <div className="auth-intro">
-        <div className="eyebrow"><Sparkles size={14}/> SATU RUANG, BANYAK KEMUDAHAN</div>
+        <div className="auth-pill"><Sparkles size={14}/> SATU RUANG, BANYAK KEMUDAHAN</div>
         <h1>Atur semuanya,<br/><span>lebih sederhana.</span></h1>
         <p>Simpan file, selesaikan aktivitas, dan pantau keuanganmu dari satu tempat.</p>
         <div className="auth-benefits">
-          <div><Folder size={17}/><span>File tersusun rapi</span></div>
-          <div><ListChecks size={17}/><span>Aktivitas lebih terarah</span></div>
-          <div><Wallet size={17}/><span>Keuangan lebih terpantau</span></div>
+          <div>
+            <span className="auth-benefit-icon"><Folder size={17}/></span>
+            <div><strong>File tersusun rapi</strong><small>Semua dokumen tersimpan dalam satu tempat.</small></div>
+          </div>
+          <div>
+            <span className="auth-benefit-icon"><ListChecks size={17}/></span>
+            <div><strong>Aktivitas lebih terarah</strong><small>Kelola tugas harian tanpa ribet.</small></div>
+          </div>
+          <div>
+            <span className="auth-benefit-icon"><Wallet size={17}/></span>
+            <div><strong>Keuangan lebih terpantau</strong><small>Catat uang masuk & keluar otomatis.</small></div>
+          </div>
         </div>
+        <div className="auth-trust"><ShieldCheck size={15}/> Ruang pribadi, data tiap akun terpisah dan aman.</div>
       </div>
 
       <form className="auth-card" onSubmit={submit}>
@@ -96,6 +106,6 @@ export default function AuthPage({ onAuthenticated }) {
         <div className="secure-note"><ShieldCheck size={14}/> Setiap akun punya ruang dan data sendiri.</div>
       </form>
     </div>
-    <div className="auth-footer">© 2026 RuangKu · Semua kebutuhanmu, dalam satu ruang.</div>
+    <div className="auth-footer">© 2026 RuangKu · By dev: angga · Semua kebutuhanmu, dalam satu ruang.</div>
   </main>
 }

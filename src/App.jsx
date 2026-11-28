@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import AppShell from './components/AppShell'
+import TermsGate from './components/TermsGate'
 import { ToastProvider } from './components/Toast'
 import AuthPage from './pages/AuthPage'
 import DashboardPage from './pages/DashboardPage'
@@ -65,8 +66,10 @@ function WorkspaceApp() {
 
 export default function App() {
   return <ToastProvider>
-    <BrowserRouter>
-      {isSupabaseConfigured ? <WorkspaceApp/> : <MissingConfig/>}
-    </BrowserRouter>
+    <TermsGate>
+      <BrowserRouter>
+        {isSupabaseConfigured ? <WorkspaceApp/> : <MissingConfig/>}
+      </BrowserRouter>
+    </TermsGate>
   </ToastProvider>
 }
