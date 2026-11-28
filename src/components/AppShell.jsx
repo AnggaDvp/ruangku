@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
-import { Bell, ChevronDown, Folder, House, ListChecks, Loader2, LogOut, Wallet } from 'lucide-react'
+import { Bell, ChevronDown, Folder, House, ListChecks, Loader2, LogOut, MessageCircle, Wallet } from 'lucide-react'
 import Brand from './Brand'
 import NotificationItem from './NotificationItem'
 import { loadNotifications } from '../lib/data/notifications'
+import { waReportUrl } from '../lib/contact'
 
 const NAV_ITEMS = [
   { to: '/', label: 'Beranda', icon: House, end: true },
@@ -105,6 +106,13 @@ export default function AppShell({ user, onLogout, children }) {
                   />)}
                 </div>
               </div>
+              <a
+                className="profile-menu-link"
+                href={waReportUrl('Halo Angga, saya mau lapor masalah pada web RuangKu: ')}
+                target="_blank"
+                rel="noreferrer"
+                onClick={() => setProfileOpen(false)}
+              ><MessageCircle size={16}/> Lapor masalah (WhatsApp)</a>
               <button onClick={onLogout}><LogOut size={16}/> Keluar</button>
             </div>}
           </div>
@@ -127,11 +135,5 @@ export default function AppShell({ user, onLogout, children }) {
     </header>
 
     <main className="page-container">{children}</main>
-
-    <footer className="app-footer">
-      <Brand compact/>
-      <span>RuangKu · Ruang kecil untuk mengatur hal besar.</span>
-      <button onClick={onLogout}>Keluar akun</button>
-    </footer>
   </div>
 }

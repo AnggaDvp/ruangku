@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   AlertTriangle, ArrowLeft, Check, ChevronRight, Download, File, FileArchive,
   FileAudio, FileImage, FileSpreadsheet, FileText, Folder as FolderIcon, FolderPlus, HardDrive,
-  Inbox, Loader2, Pencil, Presentation, RotateCcw, Search, Trash2, Upload, X,
+  Inbox, Loader2, Pencil, Presentation, RotateCcw, Search, Trash2, Upload, UploadCloud, X,
 } from 'lucide-react'
 import PageHeading from '../components/PageHeading'
 import EmptyState from '../components/EmptyState'
@@ -191,8 +191,10 @@ function PreviewDialog({ file, onClose, onDownload }) {
 export default function FilesPage() {
   const notify = useToast()
   const inputRef = useRef(null)
+  const dragDepth = useRef(0)
 
   const [mode, setMode] = useState('active')
+  const [dragging, setDragging] = useState(false)
   const [folderId, setFolderId] = useState(null)
   const [trail, setTrail] = useState([])
   const [folders, setFolders] = useState([])
@@ -255,14 +257,23 @@ export default function FilesPage() {
   useEffect(() => { load() }, [load])
   useEffect(() => { loadCounters() }, [loadCounters])
 
+  // Cegah browser membuka file saat dijatuhkan di luar area unggah.
+  useEffect(() => {
+    const prevent = event => event.preventDefault()
+    window.addEventListener('dragover', prevent)
+    window.addEventListener('drop', prevent)
+    return () => {
+      window.removeEventListener('dragover', prevent)
+      window.removeEventListener('drop', prevent)
+    }
+  }, [])
+
   async function afterMutation(message) {
     notify(message)
     await Promise.all([load(), loadCounters()])
   }
 
-  async function handleUpload(event) {
-    const picked = Array.from(event.target.files || [])
-    event.target.value = ''
+  async function uploadFiles(picked) {
     if (!picked.length) return
     setUploading(`Mengunggah ${picked.length} file…`)
     let uploaded = 0
@@ -278,6 +289,39 @@ export default function FilesPage() {
     } finally {
       setUploading('')
     }
+  }
+
+  function handleUpload(event) {
+    const picked = Array.from(event.target.files || [])
+    event.target.value = ''
+    uploadFiles(picked)
+  }
+
+  function onDragEnter(event) {
+    if (!activeMode || !event.dataTransfer?.types?.includes('Files')) return
+    event.preventDefault()
+    dragDepth.current += 1
+    setDragging(true)
+  }
+
+  function onDragOver(event) {
+    if (!activeMode || !event.dataTransfer?.types?.includes('Files')) return
+    event.preventDefault()
+    event.dataTransfer.dropEffect = 'copy'
+  }
+
+  function onDragLeave() {
+    dragDepth.current = Math.max(0, dragDepth.current - 1)
+    if (dragDepth.current === 0) setDragging(false)
+  }
+
+  function onDrop(event) {
+    if (!activeMode) return
+    event.preventDefault()
+    dragDepth.current = 0
+    setDragging(false)
+    const dropped = Array.from(event.dataTransfer?.files || [])
+    if (dropped.length) uploadFiles(dropped)
   }
 
   async function runAction(action) {
@@ -306,8 +350,15 @@ export default function FilesPage() {
   }
 
   const activeMode = mode === 'active'
+  const currentFolderName = trail.length ? trail[trail.length - 1].name : 'File saya'
 
-  return <>
+  return <div
+    className="dropzone"
+    onDragEnter={onDragEnter}
+    onDragOver={onDragOver}
+    onDragLeave={onDragLeave}
+    onDrop={onDrop}
+  >
     <PageHeading
       eyebrow="PENYIMPANAN PRIBADI"
       title="File saya"
@@ -519,5 +570,13 @@ export default function FilesPage() {
       onClose={() => setDialog(null)}
       onDownload={file => runAction(() => downloadFile(file))}
     />}
-  </>
+
+    {dragging && <div className="drop-overlay">
+      <div className="drop-card">
+        <span className="drop-icon"><UploadCloud size={26}/></span>
+        <strong>Lepaskan file di sini</strong>
+        <span className="drop-hint">File akan diunggah ke “{currentFolderName}”.</span>
+      </div>
+    </div>}
+  </div>
 }

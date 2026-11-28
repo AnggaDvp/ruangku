@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { ArrowRight, Folder, ListChecks, ShieldCheck, Sparkles, Wallet } from 'lucide-react'
+import { ArrowRight, Bell, Folder, ListChecks, MessageCircle, ShieldCheck, Sparkles, Wallet } from 'lucide-react'
 import Brand from '../components/Brand'
 import { signIn, signUp } from '../lib/data/auth'
+import { WHATSAPP_DISPLAY, waReportUrl } from '../lib/contact'
 
 export default function AuthPage({ onAuthenticated }) {
   const [mode, setMode] = useState('login')
@@ -106,6 +107,51 @@ export default function AuthPage({ onAuthenticated }) {
         <div className="secure-note"><ShieldCheck size={14}/> Setiap akun punya ruang dan data sendiri.</div>
       </form>
     </div>
-    <div className="auth-footer">© 2026 RuangKu · By dev: angga · Semua kebutuhanmu, dalam satu ruang.</div>
+
+    <section className="landing-guide">
+      <div className="guide-head">
+        <div className="auth-pill"><Sparkles size={14}/> CARA PENGGUNAAN</div>
+        <h2>Kenali fungsi & kegunaan RuangKu</h2>
+        <p>Empat langkah singkat untuk mulai memakai seluruh fiturnya.</p>
+      </div>
+      <ol className="guide-steps">
+        <li><span className="guide-num">1</span><div><strong>Masuk atau daftar akun</strong><small>Buat akun gratis, data tiap akun tersimpan terpisah dan aman.</small></div></li>
+        <li><span className="guide-num">2</span><div><strong>Unggah & rapikan file</strong><small>Buat folder, unggah file (bisa drag &amp; drop), lalu pratinjau langsung.</small></div></li>
+        <li><span className="guide-num">3</span><div><strong>Catat aktivitas harian</strong><small>Tandai tugas yang selesai dan pantau progresnya.</small></div></li>
+        <li><span className="guide-num">4</span><div><strong>Atur keuanganmu</strong><small>Catat uang masuk &amp; keluar dan lihat ringkasan bulanan.</small></div></li>
+      </ol>
+      <div className="guide-features">
+        <div className="guide-card">
+          <span className="guide-icon"><Folder size={18}/></span>
+          <strong>File Saya</strong>
+          <p>Simpan dokumen, gambar, dan arsip. Pratinjau PDF, gambar, video, audio, dan teks langsung di dalam aplikasi.</p>
+        </div>
+        <div className="guide-card">
+          <span className="guide-icon"><ListChecks size={18}/></span>
+          <strong>To-Do List</strong>
+          <p>Kelola tugas harian, tandai yang selesai, dan lihat progresmu setiap hari.</p>
+        </div>
+        <div className="guide-card">
+          <span className="guide-icon"><Wallet size={18}/></span>
+          <strong>Keuangan</strong>
+          <p>Catat pemasukan &amp; pengeluaran, lihat saldo, dan dapat peringatan saat boros.</p>
+        </div>
+        <div className="guide-card">
+          <span className="guide-icon"><Bell size={18}/></span>
+          <strong>Notifikasi</strong>
+          <p>Dapat pemberitahuan otomatis tentang file, tugas, dan pengeluaranmu.</p>
+        </div>
+      </div>
+    </section>
+
+    <footer className="auth-footer">
+      <span>© 2026 RuangKu · By dev: angga · Semua kebutuhanmu, dalam satu ruang.</span>
+      <a
+        className="footer-wa"
+        href={waReportUrl('Halo Angga, saya mau lapor masalah pada web RuangKu: ')}
+        target="_blank"
+        rel="noreferrer"
+      ><MessageCircle size={14}/> Lapor masalah · {WHATSAPP_DISPLAY}</a>
+    </footer>
   </main>
 }
