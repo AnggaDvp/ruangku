@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowRight, Bell, Folder, ListChecks, MessageCircle, ShieldCheck, Sparkles, Wallet } from 'lucide-react'
+import { ArrowRight, Folder, ListChecks, MessageCircle, ShieldCheck, Sparkles, Wallet } from 'lucide-react'
 import Brand from '../components/Brand'
 import { signIn, signUp } from '../lib/data/auth'
 import { WHATSAPP_DISPLAY, waReportUrl } from '../lib/contact'
@@ -112,34 +112,26 @@ export default function AuthPage({ onAuthenticated }) {
       <div className="guide-head">
         <div className="auth-pill"><Sparkles size={14}/> CARA PENGGUNAAN</div>
         <h2>Kenali fungsi & kegunaan RuangKu</h2>
-        <p>Empat langkah singkat untuk mulai memakai seluruh fiturnya.</p>
+        <p>Langkah singkat dan daftar fungsi untuk memakai seluruh fiturnya.</p>
       </div>
-      <ol className="guide-steps">
-        <li><span className="guide-num">1</span><div><strong>Masuk atau daftar akun</strong><small>Buat akun gratis, data tiap akun tersimpan terpisah dan aman.</small></div></li>
-        <li><span className="guide-num">2</span><div><strong>Unggah & rapikan file</strong><small>Buat folder, unggah file (bisa drag &amp; drop), lalu pratinjau langsung.</small></div></li>
-        <li><span className="guide-num">3</span><div><strong>Catat aktivitas harian</strong><small>Tandai tugas yang selesai dan pantau progresnya.</small></div></li>
-        <li><span className="guide-num">4</span><div><strong>Atur keuanganmu</strong><small>Catat uang masuk &amp; keluar dan lihat ringkasan bulanan.</small></div></li>
-      </ol>
-      <div className="guide-features">
-        <div className="guide-card">
-          <span className="guide-icon"><Folder size={18}/></span>
-          <strong>File Saya</strong>
-          <p>Simpan dokumen, gambar, dan arsip. Pratinjau PDF, gambar, video, audio, dan teks langsung di dalam aplikasi.</p>
+      <div className="guide-cols">
+        <div className="guide-block">
+          <h3>Langkah penggunaan</h3>
+          <ul className="bullet-list">
+            <li>Masuk atau daftar akun — data tiap akun tersimpan terpisah dan aman.</li>
+            <li>Unggah &amp; rapikan file — buat folder, unggah dengan drag &amp; drop, lalu pratinjau langsung.</li>
+            <li>Catat aktivitas harian — tandai tugas yang selesai dan pantau progresnya.</li>
+            <li>Atur keuanganmu — catat uang masuk &amp; keluar dan lihat ringkasan bulanan.</li>
+          </ul>
         </div>
-        <div className="guide-card">
-          <span className="guide-icon"><ListChecks size={18}/></span>
-          <strong>To-Do List</strong>
-          <p>Kelola tugas harian, tandai yang selesai, dan lihat progresmu setiap hari.</p>
-        </div>
-        <div className="guide-card">
-          <span className="guide-icon"><Wallet size={18}/></span>
-          <strong>Keuangan</strong>
-          <p>Catat pemasukan &amp; pengeluaran, lihat saldo, dan dapat peringatan saat boros.</p>
-        </div>
-        <div className="guide-card">
-          <span className="guide-icon"><Bell size={18}/></span>
-          <strong>Notifikasi</strong>
-          <p>Dapat pemberitahuan otomatis tentang file, tugas, dan pengeluaranmu.</p>
+        <div className="guide-block">
+          <h3>Fungsi &amp; kegunaan fitur</h3>
+          <ul className="bullet-list">
+            <li><b>File Saya</b> — simpan dokumen, gambar, dan arsip; pratinjau PDF, gambar, video, audio, dan teks langsung di aplikasi.</li>
+            <li><b>To-Do List</b> — kelola tugas harian, tandai yang selesai, dan lihat progresmu setiap hari.</li>
+            <li><b>Keuangan</b> — catat pemasukan &amp; pengeluaran, lihat saldo, dan dapat peringatan saat boros.</li>
+            <li><b>Notifikasi</b> — dapat pemberitahuan otomatis tentang file, tugas, dan pengeluaranmu.</li>
+          </ul>
         </div>
       </div>
     </section>

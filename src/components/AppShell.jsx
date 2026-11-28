@@ -55,7 +55,6 @@ export default function AppShell({ user, onLogout, children }) {
     <header className="topbar">
       <div className="topbar-main">
         <Brand />
-        <div className="topbar-tagline">Ruang pribadi untuk semua kebutuhanmu</div>
         <div className="topbar-actions">
           <div className="notification-wrap">
             <button
