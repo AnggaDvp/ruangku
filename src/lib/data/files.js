@@ -143,6 +143,12 @@ export async function createPreviewUrl(file, expiresIn = 3600) {
   return data.signedUrl
 }
 
+export async function readTextFile(file, maxBytes = 512 * 1024) {
+  const { data, error } = await supabase.storage.from(FILES_BUCKET).download(file.storage_path)
+  if (error) throw new Error(error.message)
+  return data.slice(0, maxBytes).text()
+}
+
 export async function downloadFile(file) {
   const { data, error } = await supabase.storage.from(FILES_BUCKET).download(file.storage_path)
   if (error) throw new Error(error.message)

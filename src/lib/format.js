@@ -68,3 +68,34 @@ export const isImageFile = (file) =>
 
 export const isPdfFile = (file) =>
   file?.mime_type === 'application/pdf' || fileExtension(file?.name) === 'pdf'
+
+const VIDEO_EXT = ['mp4', 'webm', 'ogv', 'mov', 'm4v', 'avi', 'mkv']
+const AUDIO_EXT = ['mp3', 'wav', 'ogg', 'oga', 'm4a', 'aac', 'flac', 'opus']
+const TEXT_EXT = [
+  'txt', 'md', 'markdown', 'csv', 'tsv', 'json', 'xml', 'yml', 'yaml', 'log', 'ini',
+  'js', 'jsx', 'ts', 'tsx', 'css', 'html', 'htm', 'py', 'php', 'java', 'c', 'cpp',
+  'sh', 'sql', 'env', 'gitignore',
+]
+const OFFICE_EXT = ['doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'odt', 'ods', 'odp', 'rtf']
+
+export const isVideoFile = (file) =>
+  (file?.mime_type || '').startsWith('video/') || VIDEO_EXT.includes(fileExtension(file?.name))
+
+export const isAudioFile = (file) =>
+  (file?.mime_type || '').startsWith('audio/') || AUDIO_EXT.includes(fileExtension(file?.name))
+
+export const isTextFile = (file) =>
+  (file?.mime_type || '').startsWith('text/') || TEXT_EXT.includes(fileExtension(file?.name))
+
+export const isOfficeFile = (file) => OFFICE_EXT.includes(fileExtension(file?.name))
+
+// Menentukan cara pratinjau file, mirip Google Drive.
+export function previewKind(file) {
+  if (isImageFile(file)) return 'image'
+  if (isPdfFile(file)) return 'pdf'
+  if (isVideoFile(file)) return 'video'
+  if (isAudioFile(file)) return 'audio'
+  if (isTextFile(file)) return 'text'
+  if (isOfficeFile(file)) return 'office'
+  return 'none'
+}

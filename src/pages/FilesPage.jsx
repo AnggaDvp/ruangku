@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   AlertTriangle, ArrowLeft, Check, ChevronRight, Download, File, FileArchive,
-  FileImage, FileSpreadsheet, FileText, Folder as FolderIcon, FolderPlus, HardDrive,
+  FileAudio, FileImage, FileSpreadsheet, FileText, Folder as FolderIcon, FolderPlus, HardDrive,
   Inbox, Loader2, Pencil, Presentation, RotateCcw, Search, Trash2, Upload, X,
 } from 'lucide-react'
 import PageHeading from '../components/PageHeading'
@@ -10,14 +10,14 @@ import Modal from '../components/Modal'
 import { useToast } from '../components/Toast'
 import {
   countActiveFiles, countTrashedFiles, createPreviewUrl, deleteFilesForever,
-  downloadFile, emptyTrash, listFiles, moveFiles, renameFile,
+  downloadFile, emptyTrash, listFiles, moveFiles, readTextFile, renameFile,
   restoreFiles, storageUsage, trashFiles, uploadFile,
 } from '../lib/data/files'
 import {
   createFolder, deleteFolderDeep, folderTrail, listAllFolders,
   listChildFolders, renameFolder,
 } from '../lib/data/folders'
-import { FILE_CATEGORIES, formatBytes, isImageFile, isPdfFile, relativeTime } from '../lib/format'
+import { FILE_CATEGORIES, formatBytes, previewKind, relativeTime } from '../lib/format'
 
 const CATEGORY_FILTERS = ['all', ...FILE_CATEGORIES]
 
@@ -124,30 +124,60 @@ function MoveDialog({ folders, onClose, onMove }) {
 }
 
 function PreviewDialog({ file, onClose, onDownload }) {
+  const kind = previewKind(file)
   const [url, setUrl] = useState('')
+  const [text, setText] = useState('')
   const [error, setError] = useState('')
-  const previewable = isImageFile(file) || isPdfFile(file)
+
+  const needsUrl = ['image', 'pdf', 'video', 'audio', 'office'].includes(kind)
 
   useEffect(() => {
-    if (!previewable) return undefined
+    if (!needsUrl) return undefined
     let active = true
     createPreviewUrl(file)
       .then(signed => { if (active) setUrl(signed) })
       .catch(err => { if (active) setError(err.message) })
     return () => { active = false }
-  }, [file, previewable])
+  }, [file, needsUrl])
+
+  useEffect(() => {
+    if (kind !== 'text') return undefined
+    let active = true
+    readTextFile(file)
+      .then(content => { if (active) setText(content) })
+      .catch(err => { if (active) setError(err.message) })
+    return () => { active = false }
+  }, [file, kind])
+
+  const loading = (needsUrl && !url && !error) || (kind === 'text' && !text && !error)
+  const ready = !loading && !error
 
   return <Modal title={file.name} eyebrow={`${file.category} · ${formatBytes(file.size_bytes)}`} onClose={onClose} wide>
     <div className="viewer">
-      {!previewable && <EmptyState
+      {loading && <div className="list-loading"><Loader2 size={16}/> Menyiapkan pratinjau…</div>}
+      {!loading && error && <div className="form-error">{error}</div>}
+      {ready && kind === 'image' && <img className="viewer-image" src={url} alt={file.name}/>}
+      {ready && kind === 'pdf' && <iframe className="viewer-frame" src={url} title={file.name}/>}
+      {ready && kind === 'video' && <video className="viewer-video" src={url} controls playsInline/>}
+      {ready && kind === 'audio' && <>
+        <span className="viewer-audio-icon"><FileAudio size={30}/></span>
+        <span className="viewer-audio-name">{file.name}</span>
+        <audio className="viewer-audio" src={url} controls/>
+      </>}
+      {ready && kind === 'text' && <pre className="viewer-text">{text}</pre>}
+      {ready && kind === 'office' && <>
+        <iframe
+          className="viewer-frame"
+          src={`https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(url)}`}
+          title={file.name}
+        />
+        <span className="viewer-hint">Jika pratinjau tidak muncul, unduh file untuk membukanya.</span>
+      </>}
+      {ready && kind === 'none' && <EmptyState
         icon={iconForCategory(file.category)}
         title="Pratinjau tidak tersedia"
         text="Format ini belum bisa ditampilkan langsung di browser. Silakan unduh untuk membukanya."
       />}
-      {previewable && error && <div className="form-error">{error}</div>}
-      {previewable && !url && !error && <div className="list-loading"><Loader2 size={16}/> Menyiapkan pratinjau…</div>}
-      {url && isImageFile(file) && <img className="viewer-image" src={url} alt={file.name}/>}
-      {url && isPdfFile(file) && <iframe className="viewer-frame" src={url} title={file.name}/>}
     </div>
     <div className="modal-actions">
       <button type="button" className="button button-secondary" onClick={onClose}>Tutup</button>
