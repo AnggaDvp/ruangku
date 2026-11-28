@@ -31,6 +31,15 @@ export async function listFiles({ folderId = null, mode = 'active', search = '',
   return data
 }
 
+export async function listRecentFiles(limit = 5) {
+  const { data, error } = await supabase.from(TABLE).select(COLUMNS)
+    .is('deleted_at', null)
+    .order('created_at', { ascending: false })
+    .limit(limit)
+  if (error) throw new Error(error.message)
+  return data
+}
+
 export async function uploadFile({ file, folderId = null, category = null }) {
   validateFile(file)
   const userId = await currentUserId()

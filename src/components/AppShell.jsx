@@ -1,18 +1,37 @@
-import { useState } from 'react'
-import { NavLink } from 'react-router-dom'
-import { Bell, ChevronDown, Folder, House, ListChecks, LogOut, Wallet } from 'lucide-react'
+import { useCallback, useEffect, useState } from 'react'
+import { Link, NavLink, useLocation } from 'react-router-dom'
+import { Bell, ChevronDown, Folder, House, ListChecks, Loader2, LogOut, Wallet } from 'lucide-react'
 import Brand from './Brand'
+import NotificationItem from './NotificationItem'
+import { loadNotifications } from '../lib/data/notifications'
 
 const NAV_ITEMS = [
   { to: '/', label: 'Beranda', icon: House, end: true },
   { to: '/files', label: 'File Saya', icon: Folder },
   { to: '/tasks', label: 'To-Do List', icon: ListChecks },
   { to: '/finance', label: 'Keuangan', icon: Wallet },
+  { to: '/notifications', label: 'Notifikasi', icon: Bell },
 ]
 
 export default function AppShell({ user, onLogout, children }) {
+  const location = useLocation()
   const [profileOpen, setProfileOpen] = useState(false)
+  const [notificationOpen, setNotificationOpen] = useState(false)
+  const [notifications, setNotifications] = useState({ items: [], actionable: 0 })
+  const [notificationLoading, setNotificationLoading] = useState(true)
   const firstName = user?.name?.split(' ')[0] || 'Pengguna'
+
+  const refreshNotifications = useCallback(async () => {
+    try {
+      setNotifications(await loadNotifications({ fileLimit: 4, transactionLimit: 3 }))
+    } catch {
+      // Lencana notifikasi bersifat informatif; kegagalan muat tidak perlu mengganggu halaman.
+    } finally {
+      setNotificationLoading(false)
+    }
+  }, [])
+
+  useEffect(() => { refreshNotifications() }, [refreshNotifications, location.pathname])
 
   return <div className="app-shell">
     <header className="topbar">
@@ -20,9 +39,35 @@ export default function AppShell({ user, onLogout, children }) {
         <Brand />
         <div className="topbar-tagline">Ruang pribadi untuk semua kebutuhanmu</div>
         <div className="topbar-actions">
-          <button className="icon-button notification-button" aria-label="Notifikasi"><Bell size={18}/><i/></button>
+          <div className="notification-wrap">
+            <button
+              className="icon-button notification-button"
+              aria-label="Notifikasi"
+              aria-expanded={notificationOpen}
+              onClick={() => { setNotificationOpen(!notificationOpen); setProfileOpen(false) }}
+            >
+              <Bell size={18}/>
+              {notifications.actionable > 0 && <span className="notification-badge">
+                {notifications.actionable > 9 ? '9+' : notifications.actionable}
+              </span>}
+            </button>
+            {notificationOpen && <div className="notification-menu">
+              <div className="notification-head">
+                <strong>Notifikasi</strong>
+                <Link to="/notifications" onClick={() => setNotificationOpen(false)}>Lihat semua</Link>
+              </div>
+              {notificationLoading
+                ? <div className="list-loading"><Loader2 size={15}/> Memuat notifikasi…</div>
+                : notifications.items.length
+                  ? <div className="notification-list">
+                      {notifications.items.slice(0, 6).map(item =>
+                        <NotificationItem key={item.id} item={item} onNavigate={() => setNotificationOpen(false)}/>)}
+                    </div>
+                  : <div className="notification-empty">Belum ada notifikasi.</div>}
+            </div>}
+          </div>
           <div className="profile-wrap">
-            <button className="profile-button" onClick={() => setProfileOpen(!profileOpen)}>
+            <button className="profile-button" onClick={() => { setProfileOpen(!profileOpen); setNotificationOpen(false) }}>
               <span className="avatar">{firstName.charAt(0).toUpperCase()}</span>
               <span className="profile-name">{firstName}</span>
               <ChevronDown size={15}/>
@@ -42,7 +87,7 @@ export default function AppShell({ user, onLogout, children }) {
             to={item.to}
             end={item.end}
             className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
-            onClick={() => setProfileOpen(false)}
+            onClick={() => { setProfileOpen(false); setNotificationOpen(false) }}
           >
             <Icon size={17}/><span>{item.label}</span>
           </NavLink>

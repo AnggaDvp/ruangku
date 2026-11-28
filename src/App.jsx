@@ -6,6 +6,7 @@ import AuthPage from './pages/AuthPage'
 import DashboardPage from './pages/DashboardPage'
 import FilesPage from './pages/FilesPage'
 import FinancePage from './pages/FinancePage'
+import NotificationsPage from './pages/NotificationsPage'
 import TasksPage from './pages/TasksPage'
 import { getSessionProfile, onAuthChange, signOut } from './lib/data/auth'
 import { isSupabaseConfigured } from './lib/supabase'
@@ -56,6 +57,7 @@ function WorkspaceApp() {
       <Route path="/files" element={<FilesPage/>}/>
       <Route path="/tasks" element={<TasksPage/>}/>
       <Route path="/finance" element={<FinancePage/>}/>
+      <Route path="/notifications" element={<NotificationsPage/>}/>
       <Route path="*" element={<Navigate to="/" replace/>}/>
     </Routes>
   </AppShell>
