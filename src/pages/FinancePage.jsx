@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   ArrowDownLeft, ArrowDownRight, CalendarDays, Check, CircleDollarSign, CircleHelp,
-  Pencil, Plus, Trash2, TrendingDown, TrendingUp, X,
+  Pencil, Plus, Trash2, TrendingDown, TrendingUp, TriangleAlert, X,
 } from 'lucide-react'
 import PageHeading from '../components/PageHeading'
 import EmptyState from '../components/EmptyState'
@@ -15,26 +15,48 @@ import { currentMonthISO, dateLabel, money, monthLabelFromISO, todayISO } from '
 const INCOME_CATEGORIES = ['Gaji', 'Bonus', 'Usaha', 'Hadiah', 'Lainnya']
 const EXPENSE_CATEGORIES = ['Makan', 'Transportasi', 'Belanja', 'Tagihan', 'Pendidikan', 'Kesehatan', 'Lainnya']
 
+// Peringatan boros: pengeluaran bulan berjalan melewati batas ini.
+const EXPENSE_ALERT_THRESHOLD = 1000000
+const QUICK_AMOUNTS = [5000, 10000, 20000, 50000, 100000, 200000, 500000, 1000000]
+
+function quickLabel(value) {
+  if (value >= 1000000) return `${value / 1000000}jt`
+  if (value >= 1000) return `${value / 1000}rb`
+  return String(value)
+}
+
 function TransactionModal({ initial, onClose, onSave }) {
+  const initialCategories = (initial?.type || 'out') === 'in' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES
+  const isInitialCustom = Boolean(initial?.category) && !initialCategories.includes(initial.category)
+
   const [type, setType] = useState(initial?.type || 'out')
   const [date, setDate] = useState(initial?.date || todayISO())
   const [amount, setAmount] = useState(initial?.amount ? String(Number(initial.amount)) : '')
   const [note, setNote] = useState(initial?.note || '')
-  const [category, setCategory] = useState(initial?.category || (initial?.type === 'in' ? 'Gaji' : 'Makan'))
+  const [category, setCategory] = useState(isInitialCustom ? 'Lainnya' : (initial?.category || (initial?.type === 'in' ? 'Gaji' : 'Makan')))
+  const [customCategory, setCustomCategory] = useState(isInitialCustom ? initial.category : '')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
   const categories = type === 'in' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES
-  const quickAmounts = [5000, 10000, 20000, 50000, 100000, 200000]
+  const isCustomCategory = category === 'Lainnya'
+
+  function pickType(nextType) {
+    setType(nextType)
+    setCategory(nextType === 'in' ? 'Gaji' : 'Makan')
+    setCustomCategory('')
+  }
 
   async function submit(event) {
     event.preventDefault()
     const numeric = Number(amount)
     if (!Number.isFinite(numeric) || numeric <= 0) return setError('Masukkan nominal lebih dari Rp0.')
     if (!note.trim()) return setError('Isi keterangan transaksi terlebih dahulu.')
+    const finalCategory = isCustomCategory ? customCategory.trim() : category
+    if (!finalCategory) return setError('Tulis nama kategori terlebih dahulu.')
     setBusy(true)
     try {
-      await onSave({ type, date, amount: numeric, note, category })
+      await onSave({ type, date, amount: numeric, note, category: finalCategory })
     } catch (err) {
       setError(err.message)
       setBusy(false)
@@ -52,10 +74,10 @@ function TransactionModal({ initial, onClose, onSave }) {
       </div>
 
       <div className="type-switch">
-        <button type="button" className={type === 'in' ? 'selected income' : ''} onClick={() => { setType('in'); setCategory('Gaji') }}>
+        <button type="button" className={type === 'in' ? 'selected income' : ''} onClick={() => pickType('in')}>
           <TrendingUp size={16}/> Uang masuk
         </button>
-        <button type="button" className={type === 'out' ? 'selected expense' : ''} onClick={() => { setType('out'); setCategory('Makan') }}>
+        <button type="button" className={type === 'out' ? 'selected expense' : ''} onClick={() => pickType('out')}>
           <TrendingDown size={16}/> Uang keluar
         </button>
       </div>
@@ -70,12 +92,12 @@ function TransactionModal({ initial, onClose, onSave }) {
 
       <div className="quick-amounts">
         <span className="mini-label">Nominal cepat · tap salah satu</span>
-        <div>{quickAmounts.map(value => <button
+        <div>{QUICK_AMOUNTS.map(value => <button
           type="button"
           key={value}
           className={Number(amount) === value ? 'chosen' : ''}
           onClick={() => setAmount(String(value))}
-        >{value >= 1000 ? `${value / 1000}rb` : value}</button>)}</div>
+        >{quickLabel(value)}</button>)}</div>
       </div>
 
       <label className="field">
@@ -84,10 +106,17 @@ function TransactionModal({ initial, onClose, onSave }) {
       </label>
 
       <div className="field">
-        <span>Kategori · tap pilihan</span>
+        <span>Kategori · tap pilihan atau ketik sendiri</span>
         <div className="category-pills">{categories.map(item => <button
           type="button" key={item} className={category === item ? 'chosen' : ''} onClick={() => setCategory(item)}
         >{item}</button>)}</div>
+        {isCustomCategory && <input
+          className="category-input"
+          value={customCategory}
+          onChange={e => setCustomCategory(e.target.value)}
+          placeholder="Tulis kategori, contoh: Langganan"
+          maxLength={40}
+        />}
       </div>
 
       <label className="field">
@@ -129,6 +158,8 @@ export default function FinancePage() {
   const [transactions, setTransactions] = useState([])
   const [loading, setLoading] = useState(true)
   const [modal, setModal] = useState(null)
+  const [overspend, setOverspend] = useState(false)
+  const warnedMonths = useRef(new Set())
 
   const load = useCallback(async (targetMonth) => {
     setLoading(true)
@@ -144,6 +175,15 @@ export default function FinancePage() {
   useEffect(() => { load(month) }, [month, load])
 
   const totals = useMemo(() => summarize(transactions), [transactions])
+
+  // Tampilkan peringatan sekali per bulan saat pengeluaran melewati batas.
+  useEffect(() => {
+    if (month !== currentMonthISO()) return
+    if (totals.expense > EXPENSE_ALERT_THRESHOLD && !warnedMonths.current.has(month)) {
+      warnedMonths.current.add(month)
+      setOverspend(true)
+    }
+  }, [totals.expense, month])
 
   const withRunningBalance = useMemo(() => {
     let running = 0
@@ -250,5 +290,15 @@ export default function FinancePage() {
       onClose={() => setModal(null)}
       onSave={save}
     />}
+
+    {overspend && <div className="modal-backdrop" onMouseDown={e => { if (e.target === e.currentTarget) setOverspend(false) }}>
+      <div className="warning-modal">
+        <div className="warning-icon"><TriangleAlert size={24}/></div>
+        <div className="eyebrow">PERINGATAN PENGELUARAN</div>
+        <h2>Bulan ini kamu terlalu boros untuk pengeluaran</h2>
+        <p>Total uang keluar bulan <strong>{monthLabelFromISO(month)}</strong> sudah mencapai <strong className="negative">{money(totals.expense)}</strong>, melewati batas wajar {money(EXPENSE_ALERT_THRESHOLD)}. Coba tekan pengeluaran yang kurang penting.</p>
+        <button className="button button-primary button-full" onClick={() => setOverspend(false)}>Mengerti</button>
+      </div>
+    </div>}
   </>
 }
